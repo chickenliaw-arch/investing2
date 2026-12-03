@@ -1,0 +1,18 @@
+{
+  "name": "投資最重要的事｜第二層思考互動教學",
+  "short_name": "投資最重要的事",
+  "description": "霍華·馬克斯《投資最重要的事》9:16 直式互動簡報與語音教學影片",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d16",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230f172a'/%3E%3Cpolygon points='256,96 296,196 404,196 316,260 348,364 256,300 164,364 196,260 108,196 216,196' fill='%23d4af37'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

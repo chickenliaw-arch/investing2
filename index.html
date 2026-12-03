@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="霍華·馬克斯《投資最重要的事》互動式直式簡報教學影片：學習第二層思考" />
+  <link rel="manifest" href="manifest.json" />
+  <title>投資最重要的事｜第二層思考互動教學</title>
+  <style>
+    :root {
+      --bg-outer: #090d16;
+      --bg-card: #111827;
+      --bg-panel: #1e293b;
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* 9:16 直式影片主容器 (RWD 自適應) */
+    .stage-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: calc(100dvh * 9 / 16);
+      max-height: calc(100vw * 16 / 9);
+      background: radial-gradient(circle at 50% 20%, #1e293b 0%, #0f172a 75%, #070b14 100%);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    @media (min-width: 600px) {
+      .stage-wrapper {
+        border-radius: 24px;
+        height: 94dvh;
+        max-width: calc(94dvh * 9 / 16);
+      }
+    }
+
+    /* 頂部進度條 (類似限時動態/短影音進度指示) */
+    .top-progress-bar {
+      display: flex;
+      gap: 4px;
+      padding: 12px 14px 6px;
+      z-index: 20;
+    }
+
+    .progress-segment {
+      flex: 1;
+      height: 3.5px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 99px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--amber));
+      transition: width 0.25s linear;
+    }
+
+    .progress-segment.done .progress-fill {
+      width: 100%;
+    }
+
+    /* 頂部標題列 */
+    .header-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 16px 8px;
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      letter-spacing: 0.05em;
+      z-index: 20;
+    }
+
+    .badge {
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    /* 投影片舞台區與轉場動畫 */
+    .slides-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 8px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      opacity: 0;
+      transform: translateX(40px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .slide.prev {
+      opacity: 0;
+      transform: translateX(-40px) scale(0.96);
+    }
+
+    .slide-kicker {
+      font-size: 0.8rem;
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      font-size: 1.42rem;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.3;
+      background: linear-gradient(135deg, #ffffff 30%, var(--gold-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    /* 內嵌 SVG 視覺畫布 */
+    .svg-box {
+      width: 100%;
+      flex: 1;
+      max-height: 52%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* SVG 動態特效類別 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -36; }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .anim-float { animation: floatSlow 3.5s ease-in-out infinite; }
+    .anim-pulse { animation: pulseGlow 2.6s ease-in-out infinite; transform-origin: center; }
+    .anim-dash { stroke-dasharray: 6 6; animation: dashFlow 1.5s linear infinite; }
+    .slide.active .anim-pop-1 { animation: popIn 0.5s 0.15s both; }
+    .slide.active .anim-pop-2 { animation: popIn 0.5s 0.35s both; }
+    .slide.active .anim-pop-3 { animation: popIn 0.5s 0.55s both; }
+
+    /* 投影片重點摘要卡片 */
+    .key-points {
+      width: 100%;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-top: 6px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    .key-points strong {
+      color: var(--gold-light);
+    }
+
+    /* 底部旁白字幕區（單畫面精準切割顯示） */
+    .caption-container {
+      width: 92%;
+      margin: 0 auto 10px;
+      min-height: 76px;
+      background: rgba(9, 13, 22, 0.88);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      z-index: 20;
+    }
+
+    .caption-label {
+      font-size: 0.68rem;
+      color: var(--gold);
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sound-wave {
+      display: inline-flex;
+      gap: 2px;
+      height: 10px;
+      align-items: flex-end;
+    }
+
+    .sound-wave span {
+      width: 2px;
+      height: 4px;
+      background: var(--amber);
+      border-radius: 2px;
+    }
+
+    .playing .sound-wave span:nth-child(1) { animation: wave 0.6s infinite ease-in-out; }
+    .playing .sound-wave span:nth-child(2) { animation: wave 0.6s 0.2s infinite ease-in-out; }
+    .playing .sound-wave span:nth-child(3) { animation: wave 0.6s 0.4s infinite ease-in-out; }
+
+    @keyframes wave {
+      0%, 100% { height: 3px; }
+      50% { height: 10px; }
+    }
+
+    #subtitleText {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.45;
+      letter-spacing: 0.02em;
+      transition: opacity 0.2s ease;
+    }
+
+    /* 底部播放控制列 */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 18px 16px;
+      background: linear-gradient(to top, rgba(7, 11, 20, 0.95), transparent);
+      z-index: 20;
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(212, 175, 55, 0.25);
+      border-color: var(--gold);
+    }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, var(--gold), var(--amber));
+      color: #090d16;
+      border: none;
+      padding: 10px 20px;
+      font-weight: 800;
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
+    }
+
+    /* 啟動遮罩（確保瀏覽器允許自動播放語音） */
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(10px);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 28px;
+      text-align: center;
+      transition: opacity 0.4s ease;
+    }
+
+    .start-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .start-overlay h1 {
+      font-size: 1.8rem;
+      color: var(--gold-light);
+      margin: 14px 0 8px;
+    }
+
+    .start-overlay p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .voice-status {
+      font-size: 0.75rem;
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="stage-wrapper" id="appStage">
+  <!-- 啟動覆蓋層：取得使用者互動授權以啟動語音與自動播放 -->
+  <div class="start-overlay" id="startOverlay">
+    <svg width="84" height="84" viewBox="0 0 100 100" class="anim-float">
+      <rect x="20" y="12" width="60" height="76" rx="8" fill="#1e293b" stroke="#d4af37" stroke-width="3"/>
+      <polygon points="50,26 54,36 65,36 56,43 59,53 50,47 41,53 44,43 35,36 46,36" fill="#d4af37"/>
+      <line x1="30" y1="64" x2="70" y2="64" stroke="#f3e5ab" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="36" y1="73" x2="64" y2="73" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div class="badge">9:16 互動式教學簡報影片</div>
+    <h1>投資最重要的事</h1>
+    <p>華爾街傳奇投資大師 <strong>霍華．馬克斯</strong><br>股神巴菲特讀了兩遍的價值投資經典<br>帶你掌握超越市場的「第二層思考」</p>
+    <div class="voice-status" id="voiceStatus">正在偵測 Edge 男性語音引擎...</div>
+    <button class="ctrl-btn primary" id="startBtn" style="font-size: 1.05rem; padding: 13px 30px;">
+      ▶ 開始自動播放教學
+    </button>
+  </div>
+
+  <!-- 頂部多段進度條 -->
+  <div class="top-progress-bar" id="progressBar"></div>
+
+  <!-- 頂部資訊列 -->
+  <div class="header-meta">
+    <span class="badge" id="chapterTag">導論</span>
+    <span id="slideCounter">1 / 7</span>
+  </div>
+
+  <!-- 投影片舞台區 -->
+  <div class="slides-viewport" id="slidesViewport">
+
+    <!-- Slide 1: 封面與經典地位 -->
+    <section class="slide active" data-slide="0">
+      <div class="slide-kicker">THE MOST IMPORTANT THING</div>
+      <h2 class="slide-title">投資最重要的事<br>股神巴菲特讀兩遍的經典</h2>
+      <div class="svg-box">
+        <svg viewBox="0 0 320 23
